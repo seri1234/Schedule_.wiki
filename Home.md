@@ -1,6 +1,6 @@
 ### 採用担当の方へ。お忙しい中ポートフォリオを閲覧して頂きありがとうございます。
 
-### スケジュール作成webサービス(Ruby on railsにて作成使用)
+### スケジュール作成共有webサービス(Ruby on railsで作成)
 URL:  https://aqueous-sea-96347.herokuapp.com/
 
 ソースコードリポジトリ:
@@ -21,7 +21,7 @@ PC chromeバージョン: 71.0.3578.80　　スマホ iOS版 chromeバージョ�
 ***
 
 ## 作品の説明
-### スケジュール作成サービス
+### スケジュール作成共有サービス
 node.jsとrailsのブログアプリに引き続き、オリジナルアプリとしては3作品目です。
 
 前回railsチュートリアルベースのアプリを作ったので、今回は0自分で設計し、０からオリジナル作品を作ってみました。  
@@ -33,7 +33,7 @@ node.jsとrailsのブログアプリに引き続き、オリジナルアプリ�
 * 一日のスケジュールを時間別に保存し、閲覧できます
 * 作ったスケジュールはカラフルなタイムラインのグラフで確認できます
 * グラフのタイムラインにカーソルを置くと(スマホならタップ)詳細な時間が表示されます。
-* 他の人のプロフィールからその人のスケジュールを見て参考にできます
+* 自分のスケジュールは他者に共有され、また他者のプロフィールからその人のスケジュールを見て参考にできます
 
 
 
@@ -78,47 +78,74 @@ node.jsとrailsのブログアプリに引き続き、オリジナルアプリ�
 
 ### 要件定義
 
+作成前に作った要件定義です。
+
 以下の機能要件を実装したい
 
+* ユーザー登録機能(TwitterOAuth認証)
+* ログイン、ログアウト機能
+* ログインユーザー一覧表示機能（ページネーション）
+* ユーザ情報表示機能
+* ログインしたユーザーは自分の一日のスケジュールを立てることができる。
+* タイムスケジュールも作ることができる
+* スケジュールはグラフとして表示できる
+*　スケジュールは登録ユーザーと共有され、他者のスケジュールも見ることができる。
 
-* 登録ユーザー登録機能
-* 登録ユーザーログイン機能
-* 登録ユーザーのみ記事投稿ページで記事を投稿できる
-* 登録ユーザーのみ、記事を削除できる。
-* 管理者ユーザーのみ登録ユーザーを削除できる
-* 登録ユーザーは記事に対してコメントできる
-* 登録ユーザー一覧表示ページ
-* 登録ユーザー情報ページ
-* 記事一覧表示ページ（タイトル、省略された本文、投稿者、投稿日時、が表示される）
-* 記事一覧と、登録ユーザー一覧にはページネーション機能を付ける
-* 記事詳細表示(タイトル、省略された本文、投稿者、投稿日時、記事に対するコメントが表示され、登録ユーザーのみコメントを投稿できる)
-* 記事と、ユーザー作成時画像もアップロードできる
-* 記事とコメントは誰でも見れる（Home画面にて新しい順に一覧表示）
-* 記事詳細表示機能
+### twitter認証機能のライブラリの選定
 
+広く使われていて、情報も多い外部ライブラリのomniauthを使用
+
+https://github.com/arunagw/omniauth-twitter
+
+### スケジュールのグラフ表示ライブラリの選定
+
+タイムライン表示機能があり、現在進行系でアップデートもされているChartkickを使用
+
+https://chartkick.com
+
+### DBモデル設計
+
+Userモデル（登録ユーザ情報）
+omniauthに合わせて設計
+
+|主キー|名前|プロバイダー名|UID|ユーザー画像url|
+|:---|:---|:---|:---|:---|
+|id|user_name|:provider|uid|image_url|
+|integer型|string型|string型|string型|string型|
+
+DayScheduleモデル
+
+|外部キー|主キー|一日の予定|
+|:---|:---|:---|
+|User_id|day_schedule_id|day_schedule|
+|integer型|integer型|string型|
+
+<br>
+TimeScheduleモデル
+
+|外部キー|主キー|一つの予定単位|始まりの時間|終わりの時間|
+|:---|:---|:---|:---|:---|
+|DaySchedule_id|time_schedule_id|time_schedule|start_time|end_time|
+|integer型|integer型|string型|string型|string型|
 
 ### URL設計一覧
 
 
-|パス| HTTPメソッド | URL  | 説明 |
-|:---|:---|:---|:---|
-|root_path| GET   | /|Homeページ|
-|about_path| GET   | /about|アバウトページ |
-|contact_path| GET   | /contact|連絡先ページ|
-|signup_path| GET   | /signup|新規ユーザ登録ページ|
-|同上| POST  | /signup|新規ユーザーをDBに保存|
-|login_path| GET   | /login|ログインページ|
-|同上| POST  | /login|ログイン|
-|logout_path| DELETE| /logout|ログアウト|
-|users_path| GET   | /users|ユーザー一覧ページ|
-|edit_user_path| GET   | /users/:id/edit|ユーザー情報更新ページを表示|
-| user_path| GET   | /users/:id|ユーザープロフィールページを表示|
-|同上| PATCH | /users/:id|ユーザー情報を更新してDBに保存|
-|同上| DELETE| /users/:id|ユーザー情報を削除|
-|post_comments_path| POST  | /posts/:post_id/comments|コメントを保存 |
-|posts_path| POST  | /posts|記事を投稿してDBに保存|
-|post_path| GET   | /posts/:id|記事詳細ページを表示|
-|同上|DELETE | /posts/:id|記事を削除|
+|パス| HTTPメソッド | URL |コントローラ#アクション| 説明 |
+|:---|:---|:---|:---|:---|
+|root_path|GET| /|home#index|Homeページ|
+| |GET|/auth/:provider/callback|sessions#create|ログイン|
+| logout_path| DELETE| /logout|sessions#destroy|ログアウト|
+| users_path| GET|/users|users#index|ユーザー一覧ページ|
+|user_path| GET|/users/:id|users#show|ユーザー情報ページ|
+|同上|DELETE|/users/:id|users#destroy|idのユーザーを削除|
+|schedule_time_schedules_path|POST|/schedule/:schedule_id/time_schedules|time_schedules#create|タイムスケジュールを作成|
+|new_schedule_time_schedule_path| GET|    /schedule/:schedule_id/time_schedules/new|time_schedules#new|タイムスケジュール作成ページ|
+|schedule_time_schedule_path| DELETE| /schedule/:schedule_id/time_schedules/:id|time_schedules#destroy|タイムスケジュール削除|
+|schedule_index_path| POST  | /schedule|schedule#create|一日のスケジュールを作成|
+|new_schedule_path| GET    |/schedule/new|schedule#new|一日のスケジュール作成ページ|
+| schedule| GET  |  /schedule/:id|schedule#show|スケジュール確認ページ|
+|同上     | DELETE| /schedule/:id|schedule#destroy|スケジュールの削除|
 
 ***
 

@@ -2,6 +2,7 @@
 
 ### スケジュール作成共有webサービス(Ruby on railsで作成)
 URL:  https://aqueous-sea-96347.herokuapp.com/
+無料枠のHerokuで作っていますので、アクセス時サーバーの立ち上がりに多少時間が掛かることがあります。
 
 ソースコードリポジトリ:
 https://github.com/seri1234/Schedule_
